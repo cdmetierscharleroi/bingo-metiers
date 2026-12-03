@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo des Métiers — la Cité des Métiers de Charleroi</title>
+<meta name="description" content="6 défis pour explorer les métiers et les formations en Wallonie.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poetsen+One&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   BINGO DES MÉTIERS — plateau de jeu
+   la Cité des Métiers de Charleroi — portes ouvertes du 24/09/2026
+   Charte graphique CDM (avril 2023) : palette officielle, Poetsen One en
+   titrage, formes géométriques utilisées avec parcimonie.
+   Accessibilité : le bleu nuit #172641 et le blanc portent tout le texte ;
+   les couleurs pep's ne servent jamais seules à transmettre une information
+   (chaque outil reste identifié par son numéro et son intitulé).
+   ========================================================================== */
+
+:root{
+  /* Palette officielle CDM */
+  --nuit:#172641;
+  --bleu:#41c0f0;
+  --orange:#f39008;
+  --rouge:#e2101a;
+  --vert:#44baa0;
+  --jaune:#ffed00;
+  --rose:#f29bb3;
+  --mauve:#c1a5cf;   /* palette CDM — libre depuis le retrait du défi SIEP */
+  --gris:#cecfd1;
+  --blanc:#ffffff;
+
+  --nuit-12:rgba(23,38,65,.12);
+  --ombre:0 2px 0 rgba(23,38,65,.06), 0 14px 30px -18px rgba(23,38,65,.55);
+  --titre:"Poetsen One","Poppins","Segoe UI",Verdana,sans-serif;
+  --texte:"Poppins","Segoe UI",Verdana,system-ui,sans-serif;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--blanc);color:var(--nuit);
+  font-family:var(--texte);font-size:16.5px;line-height:1.5;
+}
+.wrap{max-width:1200px;margin:0 auto;padding:0 22px}
+
+/* ---------- Logotype officiel CDM ---------------------------------------
+   En-tête : version rouge sur fond blanc.
+   Pied de page : version inversée, dans une réserve blanche qui garantit
+   la zone de respiration et la lisibilité sur le bleu nuit.              */
+.logo{flex:none;display:block}
+.logo img{display:block;height:72px;width:auto}
+
+/* ---------- Barre supérieure ---------- */
+.topbar{position:sticky;top:0;z-index:60;background:var(--blanc);border-bottom:3px solid var(--nuit)}
+.topbar .wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.score{display:flex;align-items:center;gap:12px;margin-left:auto}
+.dots{display:flex;gap:6px}
+.dot{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--nuit-12);
+  transition:background .25s,border-color .25s,transform .25s}
+.dot.on{background:var(--jaune);border-color:var(--nuit);transform:scale(1.18)}
+.count{font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.count span{font-weight:400;opacity:.6;font-size:.86rem}
+.btn-reset{background:var(--blanc);color:var(--nuit);border:2.5px solid var(--nuit);
+  border-radius:999px;padding:8px 17px;font:inherit;font-weight:600;font-size:.88rem;cursor:pointer}
+.btn-reset:hover{background:var(--nuit);color:#fff}
+
+/* ---------- Bandeau d'accueil ---------- */
+.hero{position:relative;overflow:hidden;background:var(--nuit);color:#fff}
+.hero .wrap{position:relative;z-index:2;padding-top:52px;padding-bottom:74px}
+.hero-txt{max-width:640px}
+.hero h1{font-family:var(--titre);font-weight:400;
+  font-size:clamp(2.5rem,6.6vw,4.4rem);line-height:1.02;margin:0 0 18px}
+.hero h1 .j{color:var(--jaune)}
+.hero p{margin:0 0 26px;font-size:1.1rem;color:rgba(255,255,255,.82);max-width:56ch}
+.hero p b{color:#fff;font-weight:600}
+.btn-hasard{background:var(--jaune);color:var(--nuit);border:none;border-radius:999px;
+  padding:14px 26px;font:inherit;font-weight:700;font-size:1.02rem;cursor:pointer}
+.btn-hasard:hover{background:#fff}
+
+/* Éléments graphiques de la charte, utilisés avec parcimonie */
+.deco{position:absolute;inset:0;z-index:1;pointer-events:none}
+.deco-dots{position:absolute;top:26px;left:22px;opacity:.85}
+.deco svg.shape{position:absolute}
+.s1{top:44px;right:9%}
+.s2{bottom:96px;right:20%}
+.s3{top:46%;right:4%}
+.s4{bottom:34px;right:33%}
+.wave{display:block;width:100%;height:34px;margin-top:-1px}
+
+/* ---------- Titres de section ---------- */
+.section-head{display:flex;align-items:center;gap:14px;margin:52px 0 20px}
+.section-head svg{flex:none}
+.section-head h2{font-family:var(--titre);font-weight:400;margin:0;font-size:1.7rem}
+.section-head .n{font-family:var(--texte);font-size:.74rem;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:rgba(23,38,65,.7);margin-left:auto;white-space:nowrap}
+
+/* ---------- Tuiles ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px}
+.tile{position:relative;overflow:hidden;background:var(--blanc);
+  border:2.5px solid var(--nuit);border-radius:18px;padding:0 0 18px;
+  display:flex;flex-direction:column;box-shadow:var(--ombre);transition:transform .2s ease}
+.tile:hover{transform:translateY(-4px)}
+.tile.flash{animation:flash .9s ease}
+@keyframes flash{0%,100%{box-shadow:var(--ombre)}30%{box-shadow:0 0 0 6px var(--jaune)}}
+
+.tile-band{background:var(--k);padding:16px 20px 14px;display:flex;align-items:flex-start;gap:14px}
+.num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--nuit);color:#fff;
+  font-family:var(--titre);font-size:1.4rem;display:grid;place-items:center}
+.tile h3{margin:0;font-family:var(--titre);font-weight:400;font-size:1.35rem;line-height:1.08}
+.tile .src{display:block;font-family:var(--texte);font-weight:500;font-size:.72rem;
+  letter-spacing:.1em;text-transform:uppercase;opacity:.78;margin-top:5px}
+.tile-ico{flex:none;margin-left:auto;opacity:.75}
+
+.tile-body{padding:16px 20px 0;display:flex;flex-direction:column;gap:12px;flex:1}
+.defi{margin:0;font-size:1rem}
+.note{margin:0;border:2px dashed var(--nuit-12);border-radius:12px;padding:10px 13px;
+  font-size:.9rem;font-weight:500}
+.note b{font-weight:700}
+
+/* ---------- Tuiles larges (défis avec panneau latéral) ---------- */
+.tile.large{grid-column:1/-1}
+.tile.large .tile-body{
+  display:grid;column-gap:26px;row-gap:14px;
+  grid-template-columns:1fr 1.05fr;
+  grid-template-areas:"defi extra" "note extra" "actions extra";
+  align-content:start;
+}
+.tile.large .defi{grid-area:defi;font-size:1.06rem}
+.tile.large .note{grid-area:note}
+.tile.large .actions{grid-area:actions;margin-top:4px}
+@media (max-width:860px){
+  .tile.large .tile-body{grid-template-columns:1fr;
+    grid-template-areas:"defi" "extra" "note" "actions"}
+}
+.pioche,.verbes,.portes,.filtres,.routes,.passerelles{border:2.5px solid var(--nuit);border-radius:14px;padding:16px;background:#fbfbfb;
+  display:flex;flex-direction:column;justify-content:center;min-height:150px}
+.tile.large .pioche,.tile.large .verbes,.tile.large .portes,
+.tile.large .filtres,.tile.large .routes,
+.tile.large .passerelles{grid-area:extra;align-self:stretch}
+
+/* ---------- Pioche de situations (défi 1) ---------- */
+.btn-pioche{width:100%;background:var(--jaune);color:var(--nuit);border:2.5px solid var(--nuit);
+  border-radius:999px;padding:11px 16px;font:inherit;font-weight:700;font-size:.98rem;cursor:pointer}
+.btn-pioche:hover{background:#fff}
+.carte-situation{display:none}
+.carte-situation.on{display:block;animation:tire .3s ease}
+@keyframes tire{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.carte-situation .theme{display:inline-block;background:var(--nuit);color:#fff;border-radius:999px;
+  padding:3px 11px;font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.carte-situation q{display:block;margin:11px 0 13px;font-size:1.08rem;line-height:1.4;quotes:"« " " »"}
+.btn-autre{background:none;border:none;padding:0;font:inherit;font-weight:600;font-size:.88rem;
+  color:var(--nuit);text-decoration:underline;cursor:pointer}
+
+/* ---------- Familles de verbes (défi 2) ---------- */
+.verbes .filtre{font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--nuit);opacity:.75;margin:0 0 11px}
+.verbes ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.verbes li{background:var(--orange);color:var(--nuit);border-radius:999px;
+  padding:7px 14px;font-size:.93rem;font-weight:600}
+.verbes .st{margin:12px 0 0;font-size:.83rem;opacity:.75}
+
+/* ---------- Deux portes d'entrée (défi 3) ---------- */
+.portes ul,.routes ul,.passerelles ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px}
+.portes li,.routes li,.passerelles li{flex:1 1 190px;background:var(--vert);border-radius:11px;padding:12px 14px}
+.portes b,.routes b,.passerelles b{display:block;font-size:1rem;line-height:1.15}
+.portes .chiffre,.passerelles .chiffre{display:block;margin-top:5px;font-size:.86rem;font-weight:600}
+.portes .modele{display:block;margin-top:6px;font-size:.86rem;font-style:italic;opacity:.8}
+.portes .tresor{display:block;margin-top:8px;padding-top:8px;font-size:.87rem;font-weight:600;
+  border-top:1.5px solid rgba(23,38,65,.28)}
+.portes .st,.passerelles .st{margin:12px 0 0;font-size:.83rem;opacity:.75}
+
+/* ---------- Deux routes de recherche (défi 5) ---------- */
+.routes .reglage{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.9rem;font-weight:600}
+.routes .reglage .case{width:17px;height:17px;margin:0}
+.routes .reglage .case svg{width:17px;height:17px}
+.routes .st{margin:13px 0 0;font-size:.85rem;opacity:.8}
+
+/* ---------- Cases du filtre Infos Métiers (défi 4) ---------- */
+.filtres ul{list-style:none;margin:0;padding:0}
+.filtres li{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;
+  font-size:.96rem;font-weight:600;line-height:1.25}
+.filtres li:last-child{margin-bottom:0}
+.case{flex:none;width:20px;height:20px;margin-top:1px;border-radius:4px;background:var(--nuit)}
+.case svg{display:block;width:20px;height:20px}
+.filtres .st{margin:13px 0 0;font-size:.85rem;font-weight:400;opacity:.8}
+
+/* ---------- Tuiles larges (défis avec panneau latéral) ---------- */
+.tile.large{grid-column:1/-1}
+.tile.large .tile-body{
+  display:grid;column-gap:26px;row-gap:14px;
+  grid-template-columns:1fr 1.05fr;
+  grid-template-areas:"defi extra" "note extra" "actions extra";
+  align-content:start;
+}
+.tile.large .defi{grid-area:defi;font-size:1.06rem}
+.tile.large .note{grid-area:note}
+.tile.large .actions{grid-area:actions;margin-top:4px}
+@media (max-width:860px){
+  .tile.large .tile-body{grid-template-columns:1fr;
+    grid-template-areas:"defi" "extra" "note" "actions"}
+}
+.pioche,.verbes,.portes,.filtres,.routes,.passerelles{border:2.5px solid var(--nuit);border-radius:14px;padding:16px;background:#fbfbfb;
+  display:flex;flex-direction:column;justify-content:center;min-height:150px}
+.tile.large .pioche,.tile.large .verbes,.tile.large .portes,
+.tile.large .filtres,.tile.large .routes,
+.tile.large .passerelles{grid-area:extra;align-self:stretch}
+
+/* ---------- Pioche de situations (défi 1) ---------- */
+.btn-pioche{width:100%;background:var(--jaune);color:var(--nuit);border:2.5px solid var(--nuit);
+  border-radius:999px;padding:11px 16px;font:inherit;font-weight:700;font-size:.98rem;cursor:pointer}
+.btn-pioche:hover{background:#fff}
+.carte-situation{display:none}
+.carte-situation.on{display:block;animation:tire .3s ease}
+@keyframes tire{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.carte-situation .theme{display:inline-block;background:var(--nuit);color:#fff;border-radius:999px;
+  padding:3px 11px;font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.carte-situation q{display:block;margin:11px 0 13px;font-size:1.08rem;line-height:1.4;quotes:"« " " »"}
+.btn-autre{background:none;border:none;padding:0;font:inherit;font-weight:600;font-size:.88rem;
+  color:var(--nuit);text-decoration:underline;cursor:pointer}
+
+/* ---------- Familles de verbes (défi 2) ---------- */
+.verbes .filtre{font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--nuit);opacity:.75;margin:0 0 11px}
+.verbes ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.verbes li{background:var(--orange);color:var(--nuit);border-radius:999px;
+  padding:7px 14px;font-size:.93rem;font-weight:600}
+.verbes .st{margin:12px 0 0;font-size:.83rem;opacity:.75}
+
+/* ---------- Deux portes d'entrée (défi 3) ---------- */
+.portes ul,.routes ul,.passerelles ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px}
+.portes li,.routes li,.passerelles li{flex:1 1 190px;background:var(--vert);border-radius:11px;padding:12px 14px}
+.portes b,.routes b,.passerelles b{display:block;font-size:1rem;line-height:1.15}
+.portes .chiffre,.passerelles .chiffre{display:block;margin-top:5px;font-size:.86rem;font-weight:600}
+.portes .modele{display:block;margin-top:6px;font-size:.86rem;font-style:italic;opacity:.8}
+.portes .tresor{display:block;margin-top:8px;padding-top:8px;font-size:.87rem;font-weight:600;
+  border-top:1.5px solid rgba(23,38,65,.28)}
+.portes .st,.passerelles .st{margin:12px 0 0;font-size:.83rem;opacity:.75}
+
+/* ---------- Deux routes de recherche (défi 5) ---------- */
+.routes .reglage{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.9rem;font-weight:600}
+.routes .reglage .case{width:17px;height:17px;margin:0}
+.routes .reglage .case svg{width:17px;height:17px}
+.routes .st{margin:13px 0 0;font-size:.85rem;opacity:.8}
+
+/* ---------- Cases du filtre Infos Métiers (défi 4) ---------- */
+.filtres ul{list-style:none;margin:0;padding:0}
+.filtres li{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;
+  font-size:.96rem;font-weight:600;line-height:1.25}
+.filtres li:last-child{margin-bottom:0}
+.case{flex:none;width:20px;height:20px;margin-top:1px;border-radius:4px;background:var(--nuit)}
+.case svg{display:block;width:20px;height:20px}
+.filtres .st{margin:13px 0 0;font-size:.85rem;font-weight:400;opacity:.8}
+
+/* ---------- Statuts par région (défi 5) ---------- */
+.regions ul{list-style:none;margin:0;padding:0}
+.regions li{display:flex;align-items:center;gap:11px;margin-bottom:9px;font-size:.95rem;font-weight:600}
+.picto{flex:none;min-width:30px;height:26px;border-radius:6px;display:grid;place-items:center;
+  font-size:.78rem;font-weight:700;padding:0 6px}
+.picto.p{background:var(--rouge);color:#fff}
+.picto.fc{background:var(--jaune);color:var(--nuit)}
+.regions .trio{margin:14px 0 0;padding-top:12px;border-top:1.5px solid rgba(23,38,65,.28);
+  font-size:1.02rem;font-weight:700}
+.regions .st{margin:9px 0 0;font-size:.85rem;font-weight:400;opacity:.8}
+.actions{display:flex;gap:10px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.btn{border-radius:999px;padding:11px 18px;font:inherit;font-weight:600;font-size:.94rem;
+  cursor:pointer;border:2.5px solid var(--nuit);text-decoration:none;
+  display:inline-flex;align-items:center;gap:7px}
+.btn-open{background:var(--nuit);color:#fff;flex:1;justify-content:center}
+.btn-open:hover{background:#0d1729}
+.btn-check{background:var(--blanc);color:var(--nuit)}
+.btn-check:hover{background:var(--jaune)}
+.tile.done .btn-check{background:var(--vert)}
+.tile.done .defi,.tile.done .note{opacity:.6}
+
+/* Le tampon : élément signature */
+.stamp{position:absolute;top:8px;right:10px;width:104px;height:104px;pointer-events:none;
+  opacity:0;transform:rotate(-26deg) scale(1.8);
+  transition:opacity .3s ease, transform .35s cubic-bezier(.2,1.5,.4,1)}
+.tile.done .stamp{opacity:1;transform:rotate(-13deg) scale(1)}
+
+/* ---------- Paliers ---------- */
+.paliers{margin:58px 0 0;background:var(--bleu);border-radius:22px;padding:30px 30px 26px}
+.paliers h2{font-family:var(--titre);font-weight:400;margin:0 0 4px;font-size:1.7rem}
+.paliers > p{margin:0 0 22px;font-size:.98rem;font-weight:500}
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px}
+.step{background:rgba(255,255,255,.5);border:2.5px solid transparent;border-radius:14px;
+  padding:16px 18px;transition:border-color .3s,background .3s}
+.step.reached{border-color:var(--nuit);background:#fff}
+.step.tirage{background:var(--nuit);border-color:var(--nuit)}
+.step.tirage .lvl{color:var(--jaune)}
+.step.tirage p{color:rgba(255,255,255,.88)}
+.step.tirage b{color:#fff}
+.step.tirage.reached{background:var(--nuit)}
+.step .lvl{font-family:var(--titre);font-size:1.1rem}
+.step p{margin:4px 0 0;font-size:.94rem}
+
+/* ---------- Panneau final ---------- */
+.final{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:24px;
+  background:rgba(23,38,65,.95)}
+.final.show{display:grid}
+.final-card{background:var(--jaune);border-radius:24px;padding:40px 34px;max-width:520px;
+  text-align:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.86);opacity:0}to{transform:scale(1);opacity:1}}
+.final-card h2{font-family:var(--titre);font-weight:400;margin:16px 0 10px;font-size:2.2rem;line-height:1}
+.final-card p{margin:0 0 24px}
+.final-card .btn{background:var(--nuit);color:#fff;justify-content:center;width:100%}
+
+/* ---------- Pied de page ---------- */
+footer{background:var(--nuit);color:rgba(255,255,255,.72);margin-top:64px;padding:34px 0}
+footer .wrap{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+footer .f-txt{flex:1;min-width:260px;font-size:.9rem}
+footer b{color:#fff;font-weight:600}
+footer .logo{background:#fff;padding:12px;border-radius:8px}
+footer .logo img{height:78px}
+
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;z-index:200;background:#fff;padding:10px 16px;border-radius:8px}
+:focus-visible{outline:4px solid var(--orange);outline-offset:3px}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .tile.done .stamp{opacity:1;transform:rotate(-13deg)}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .stamp{width:80px;height:80px}
+  .score{width:100%;margin-left:0}
+  .deco-dots{display:none}
+  .hero .wrap{padding-top:36px;padding-bottom:52px}
+  .logo img{height:52px}
+  footer .logo img{height:64px}
+  .topbar{position:static}   /* la barre empilée prendrait trop de hauteur */
+}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#defis">Aller aux défis</a>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="logo">
+      <img src="CDM_charleroi_rouge.png" alt="la Cité des Métiers de Charleroi" width="400" height="401">
+    </div>
+    <div class="score">
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <div class="count" role="status" aria-live="polite"><span id="live">0 défi sur 6</span></div>
+    </div>
+    <button class="btn-reset" id="reset" type="button">↻ Nouveau visiteur</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="deco" aria-hidden="true">
+    <svg class="deco-dots" width="120" height="120" viewBox="0 0 120 120">
+      <g fill="#f29bb3">
+        <circle cx="8" cy="8" r="4"/><circle cx="34" cy="8" r="4"/><circle cx="60" cy="8" r="4"/><circle cx="86" cy="8" r="4"/>
+        <circle cx="8" cy="34" r="4"/><circle cx="34" cy="34" r="4"/><circle cx="60" cy="34" r="4"/><circle cx="86" cy="34" r="4"/>
+        <circle cx="8" cy="60" r="4"/><circle cx="34" cy="60" r="4"/><circle cx="60" cy="60" r="4"/><circle cx="86" cy="60" r="4"/>
+        <circle cx="8" cy="86" r="4"/><circle cx="34" cy="86" r="4"/><circle cx="60" cy="86" r="4"/><circle cx="86" cy="86" r="4"/>
+      </g>
+    </svg>
+    <svg class="shape s1" width="88" height="88" viewBox="0 0 88 88">
+      <circle cx="44" cy="44" r="40" fill="none" stroke="#c1a5cf" stroke-width="5"/></svg>
+    <svg class="shape s2" width="96" height="96" viewBox="0 0 96 96">
+      <rect x="14" y="14" width="66" height="66" rx="4" fill="#41c0f0" transform="rotate(-16 47 47)"/></svg>
+    <svg class="shape s3" width="80" height="72" viewBox="0 0 80 72">
+      <path d="M40 6 76 66H4z" fill="none" stroke="#44baa0" stroke-width="5" stroke-linejoin="round"/></svg>
+    <svg class="shape s4" width="54" height="54" viewBox="0 0 54 54">
+      <circle cx="27" cy="27" r="24" fill="#f39008"/></svg>
+  </div>
+
+  <div class="wrap">
+    <div class="hero-txt">
+      <h1>6 défis.<br>Ton rythme.<br><span class="j">Ton métier.</span></h1>
+      <p>Clique sur un défi : l'outil s'ouvre dans un nouvel onglet. Tu notes ta réponse sur ta carte
+         papier, tu reviens ici et tu tamponnes la case.
+         <b>Dans l'ordre que tu veux, aussi longtemps que tu veux.</b></p>
+      <button class="btn-hasard" id="hasard" type="button">🎲 Je ne sais pas par où commencer</button>
+    </div>
+  </div>
+</section>
+
+<svg class="wave" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 6c60 0 60 22 120 22s60-22 120-22 60 22 120 22 60-22 120-22 60 22 120 22 60-22 120-22 60 22 120 22 60-22 120-22 60 22 120 22 60-22 120-22v-10H0z" fill="#172641"/>
+</svg>
+
+<div class="wrap">
+
+  <div class="section-head" id="defis">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="#41c0f0"/></svg>
+    <h2>Explorer les métiers</h2>
+    <span class="n">défis 1 à 4</span>
+  </div>
+  <div class="grid" id="grid-explorer"></div>
+
+  <div class="section-head">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="2" width="22" height="22" rx="3" fill="#44baa0"/></svg>
+    <h2>Se former</h2>
+    <span class="n">défis 5 et 6</span>
+  </div>
+  <div class="grid" id="grid-former"></div>
+
+  <section class="paliers">
+    <h2>Ce que tu gagnes</h2>
+    <p>Aucune case n'est obligatoire. Chaque case cochée compte.</p>
+    <div class="ladder">
+      <div class="step tirage" id="p1"><div class="lvl">Dès 1 case</div><p><b>1 ticket</b> pour le tirage au sort — <b>5 lots</b> à gagner à 16 h.</p></div>
+      <div class="step" id="p3"><div class="lvl">3 cases</div><p>Badge autocollant <b>Explorateur des métiers</b>.</p></div>
+      <div class="step" id="p6"><div class="lvl">6 cases</div><p>Badge <b>Expert</b>.</p></div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="logo">
+      <img src="CDM_charleroi_inverse.png" alt="la Cité des Métiers de Charleroi" width="400" height="401">
+    </div>
+    <div class="f-txt">
+      <b>Espace numérique — ouvert toute l'année, 6 ordinateurs à disposition.</b><br>
+      Boulevard Roullier 2, 6000 Charleroi · 071 23 15 81 · cdmetiers.be<br><br>
+      Aucune donnée n'est enregistrée sur cette page : ni compte, ni cookie, ni stockage local.<br>
+      Sources des contenus : Le Forem, mesetudes.be.
+    </div>
+  </div>
+</footer>
+
+<div class="final" id="final" role="dialog" aria-modal="true" aria-labelledby="final-title">
+  <div class="final-card">
+    <div style="font-size:3.6rem;line-height:1">🏅</div>
+    <h2 id="final-title">Bingo complet !</h2>
+    <p>Les 6 défis relevés. Montre ta carte à l'animateur pour recevoir ton badge
+       <b>Expert</b> — et tu as déjà tes tickets pour le tirage de 16 h.</p>
+    <button class="btn" id="close-final" type="button">Fermer</button>
+  </div>
+</div>
+
+<script>
+/* ---------- Les 18 situations de départ (défi 1) --------------------------
+   Reprises des scénarii de test du portail Orientation, séries A et B,
+   reformulées à la première personne et en langage courant.
+   Les scénarii destinés aux partenaires et aux professionnels sont écartés :
+   ils ne concernent pas le public de la journée portes ouvertes.          */
+const SITUATIONS = [
+  ["Trouver sa voie", "Je ne sais pas quoi faire comme métier, et je ne sais pas par où commencer."],
+  ["Trouver sa voie", "Je travaille depuis 10 ans dans la vente. Je veux changer. Avec ce que je sais faire, quels métiers je peux viser ?"],
+  ["Trouver sa voie", "Les études, ce n'est pas pour moi. J'aimerais apprendre un métier par la pratique."],
+  ["Trouver sa voie", "Je n'ai pas de diplôme. On m'a parlé de métiers très demandés en ce moment — comment je m'informe ?"],
+
+  ["Un métier précis", "Je voudrais tout savoir sur le métier de chauffeur poids lourds."],
+  ["Un métier précis", "Mes enfants sont à l'école. Je voudrais une formation en pâtisserie pour travailler à temps partiel."],
+  ["Un métier précis", "J'hésite entre le journalisme et le droit. Comment je choisis ?"],
+
+  ["Chercher un emploi", "On me dit de travailler mon réseau. Concrètement, ça veut dire quoi ?"],
+  ["Chercher un emploi", "À chaque fois, je rate les tests psychotechniques. Je peux m'entraîner quelque part ?"],
+  ["Chercher un emploi", "Je suis en Belgique en règle, mais j'ai beaucoup de difficultés sociales et familiales. Qui peut m'aider ?"],
+
+  ["Diplôme et compétences", "J'ai arrêté après la 5e secondaire. Je peux passer mon CESS autrement ?"],
+  ["Diplôme et compétences", "On peut faire valider ses compétences, paraît-il. Ça marche comment ?"],
+
+  ["Études et jeunes", "J'ai 14 ans. Quelles options s'offrent à moi pour la suite du secondaire ?"],
+  ["Études et jeunes", "Mon ado a 16 ans. Je veux l'aider à s'orienter sans être trop sur son dos. À qui m'adresser ?"],
+  ["Études et jeunes", "Mon enfant de 13 ans est hospitalisé longtemps. Comment éviter qu'il décroche à l'école ?"],
+
+  ["Santé", "J'ai des problèmes de santé et je fais des études de droit. Quelles aides pour aller au bout et devenir avocat ?"],
+
+  ["Créer son activité", "Je pense m'installer comme indépendant, mais je ne sais pas par où commencer."],
+  ["Créer son activité", "Je suis indépendant et mon entreprise va mal. Qui peut me conseiller ?"]
+];
+
+/* ---------- Les 6 défis ---------------------------------------------------
+   Couleurs : palette officielle CDM. Elles décorent, elles n'informent pas —
+   chaque outil reste identifié par son numéro et son intitulé.
+   URL à revérifier avant le 24/09 : voir la fiche animateur.               */
+const DEFIS = [
+  { n:1, groupe:"explorer", couleur:"var(--bleu)",
+    titre:"OrientaScan", source:"la Cité des Métiers",
+    url:"https://www.cdmetiers.be/orientascan",
+    defi:"Le portail ne répond pas à des mots-clés : il répond à des situations. Tire une situation ci-dessous — ou pose ta vraie question — et vois où il t'emmène.",
+    ecrire:"la piste que le portail me donne",
+    large:true, pioche:true,
+    ico:'<path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/><path d="m15 9-4.5 1.5L9 15l4.5-1.5z"/>' },
+
+  { n:2, groupe:"explorer", couleur:"var(--rose)",
+    titre:"Vidéo box", source:"videometiers.be",
+    url:"https://www.videometiers.be",
+    defi:"Ne cherche pas un métier : cherche un geste. Choisis ce que tu aimes faire, et regarde quels métiers apparaissent. Puis regarde quelqu'un le faire pour de vrai.",
+    ecrire:"ma famille de verbes + 1 métier que je ne connaissais pas",
+    large:true,
+    verbes:["Aider – Soigner", "Bâtir – Fabriquer", "Conseiller – Éduquer",
+            "Décider – Gérer – Servir", "Divertir", "Rechercher – Développer"],
+    ico:'<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-3.5v11L16 14z"/>' },
+
+  { n:3, groupe:"explorer", couleur:"var(--vert)",
+    titre:"Infos Métiers", source:"Le Forem",
+    url:"https://www.leforem.be/infos-metiers.html",
+    defi:"Tout le monde tape dans la barre de recherche — et retombe sur ce qu'il connaissait déjà. Entre par une autre porte : descends une arborescence, ou ouvre un secteur. Chacune des deux cache quelque chose que personne ne va chercher.",
+    ecrire:"mon chemin + ce que j'ai trouvé au bout",
+    large:true, portes:true,
+    ico:'<path d="M5 3h9l5 5v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M8 13h7M8 17h5"/>' },
+
+  { n:4, groupe:"explorer", couleur:"var(--orange)",
+    titre:"Métiers en pénurie", source:"Le Forem — liste 2026",
+    url:"https://www.leforem.be/citoyens/choisir-metier/metiers-penurie.html",
+    defi:"La liste, tout le monde la parcourt. La vraie porte, c'est la colonne « Filtrer » à gauche : coche « Métier en pénurie » et un chiffre apparaît à côté de chaque secteur. Tu n'as rien à compter. Mais d'abord — devine lequel arrive en tête.",
+    ecrire:"mon pari + le secteur qui arrive vraiment en tête",
+    large:true,
+    filtres:{ titre:"Colonne « Filtrer » → Type de métiers visés",
+              lignes:["Métier en pénurie",
+                      "Métier accessible sans qualification particulière"],
+              note:"Coche les deux en même temps : le croisement s'affiche tout seul." },
+    ico:'<path d="M4 19h16"/><path d="M6 19v-6M11 19V7M16 19v-9M21 19V4"/>' },
+
+  { n:5, groupe:"former", couleur:"var(--jaune)",
+    titre:"Catalogue wallon des formations", source:"Le Forem",
+    url:"https://www.leforem.be/catalogue-des-formations",
+    defi:"Treize mille formations : cherchées à l'aveugle, c'est illisible. Rouvre la colonne « Filtres » — le même réflexe qu'au défi 4. Mais ici une seule case ne suffit pas : on les empile, et la liste se resserre à chaque critère ajouté.",
+    ecrire:"mes critères + la formation trouvée au bout",
+    large:true, routes:true,
+    ico:'<path d="M12 4 2 9l10 5 10-5z"/><path d="M6 11.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5"/>' },
+
+  { n:6, groupe:"former", couleur:"var(--bleu)",
+    titre:"Mes études", source:"mesetudes.be",
+    url:"https://www.mesetudes.be/catalogue",
+    defi:"Un diplôme, ça ne se lit pas que dans un sens. Regarde ce que celui que tu as déjà t'ouvre — et, à l'inverse, ce qu'il faudrait pour atteindre celui que tu vises. Un diplôme n'est pas un mur : entre les deux, il y a presque toujours une passerelle.",
+    ecrire:"ma passerelle : de … vers …",
+    large:true, passerelles:true,
+    ico:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z"/>' }
+];
+
+const etat = new Set();
+
+function tampon(){
+  return `<svg class="stamp" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="45" fill="#fff"/>
+    <circle cx="50" cy="50" r="44" fill="none" stroke="#172641" stroke-width="4"/>
+    <circle cx="50" cy="50" r="36" fill="none" stroke="#172641" stroke-width="1.5"/>
+    <path d="M31 51l13 13 25-28" fill="none" stroke="#172641" stroke-width="8"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function blocPioche(){
+  return `<div class="pioche">
+      <button class="btn-pioche" type="button">🎴 Tire une situation</button>
+      <div class="carte-situation">
+        <span class="theme"></span>
+        <q></q>
+        <button class="btn-autre" type="button">Une autre situation →</button>
+      </div>
+    </div>`;
+}
+
+function activerPioche(el){
+  const bloc  = el.querySelector('.pioche');
+  const bouton = bloc.querySelector('.btn-pioche');
+  const carte = bloc.querySelector('.carte-situation');
+  const reste = SITUATIONS.map((s,i) => i);   // tirage sans remise, puis on relance
+  const tirer = () => {
+    if (!reste.length) reste.push(...SITUATIONS.map((s,i) => i));
+    const [th, txt] = SITUATIONS[reste.splice(Math.floor(Math.random()*reste.length), 1)[0]];
+    carte.querySelector('.theme').textContent = th;
+    carte.querySelector('q').textContent = txt;
+    bouton.hidden = true;
+    carte.classList.remove('on'); void carte.offsetWidth; carte.classList.add('on');
+  };
+  bouton.addEventListener('click', tirer);
+  bloc.querySelector('.btn-autre').addEventListener('click', tirer);
+}
+
+function blocVerbes(liste){
+  return `<div class="verbes">
+      <p class="filtre">Filtre « Métiers par verbe d'action »</p>
+      <ul>${liste.map(v => `<li>${v}</li>`).join('')}</ul>
+      <p class="st">Toutes les vidéos sont sous-titrées.</p>
+    </div>`;
+}
+
+function blocPortes(){
+  return `<div class="portes">
+      <p class="filtre">Deux portes — jamais la barre de recherche</p>
+      <ul>
+        <li><b>Par arborescence</b>
+            <span class="chiffre">14 domaines → 110 familles</span>
+            <span class="modele">« ce que je fais »</span>
+            <span class="tresor">→ la fiche du métier, et ses <b>métiers proches</b></span></li>
+        <li><b>Par secteur d'activité</b>
+            <span class="chiffre">28 secteurs, de A à Z</span>
+            <span class="modele">« où je travaille »</span>
+            <span class="tresor">→ la <b>commission paritaire</b> du secteur</span></li>
+      </ul>
+      <p class="st">La commission paritaire, c'est là que se négocient les salaires minimums
+         et les conditions de travail du secteur.</p>
+    </div>`;
+}
+
+function coche(){
+  return `<span class="case"><svg viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="2.6"
+            stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+}
+
+function blocPasserelles(){
+  return `<div class="passerelles">
+      <p class="filtre">« Catalogue des accès et passerelles » — dans les deux sens</p>
+      <ul>
+        <li><b>Je pars de ce que j'ai</b>
+            <span class="chiffre">→ à quoi mon diplôme donne accès</span></li>
+        <li><b>Je pars de ce que je vise</b>
+            <span class="chiffre">→ ce qu'il faut pour y entrer</span></li>
+      </ul>
+      <p class="st">Puis, pour savoir si ça rentre dans ta vie : les filtres <b>Horaire</b>, <b>Modalité</b> et <b>Durée des études</b>.</p>
+    </div>`;
+}
+
+function blocRoutes(){
+  const r = (t) => `<span class="reglage">${coche()}${t}</span>`;
+  return `<div class="routes">
+      <p class="filtre">Colonne « Filtres » → on empile les critères</p>
+      <ul>
+        <li><b>Je ne sais pas encore</b>
+            ${r("Objectif → M'orienter")}
+            ${r("Durée → Courte (1-5 jours)")}</li>
+        <li><b>Je sais où je vais</b>
+            ${r("Objectif → Me former")}
+            ${r("Qualification → Formation qualifiante")}
+            ${r("Lieu → mon arrondissement")}</li>
+      </ul>
+      <p class="st">Deux exemples. Chaque case en plus fait tomber le compteur — à toi de composer les tiens. Et le champ « Lieu » accepte un arrondissement entier, pas seulement une commune.</p>
+    </div>`;
+}
+
+function blocFiltres(f){
+  return `<div class="filtres">
+      <p class="filtre">${f.titre}</p>
+      <ul>${f.lignes.map(l => `<li>${coche()}${l}</li>`).join('')}</ul>
+      <p class="st">${f.note}</p>
+    </div>`;
+}
+
+function creerTuile(d){
+  const el = document.createElement('article');
+  el.className = 'tile' + (d.large ? ' large' : '');
+  el.style.setProperty('--k', d.couleur);
+  el.id = 'defi-' + d.n;
+  el.innerHTML = `
+    ${tampon()}
+    <div class="tile-band">
+      <div class="num">${d.n}</div>
+      <div><h3>${d.titre}<span class="src">${d.source}</span></h3></div>
+      <svg class="tile-ico" width="30" height="30" viewBox="0 0 24 24" fill="none"
+           stroke="#172641" stroke-width="1.9" stroke-linecap="round"
+           stroke-linejoin="round" aria-hidden="true">${d.ico}</svg>
+    </div>
+    <div class="tile-body">
+      <p class="defi">${d.defi}</p>
+      ${d.pioche ? blocPioche() : ''}
+      ${d.verbes ? blocVerbes(d.verbes) : ''}
+      ${d.portes ? blocPortes() : ''}
+      ${d.filtres ? blocFiltres(d.filtres) : ''}
+      ${d.routes ? blocRoutes() : ''}
+      ${d.passerelles ? blocPasserelles() : ''}
+      <p class="note">✍️ Sur ta carte, tu notes : <b>${d.ecrire}</b></p>
+      <div class="actions">
+        <a class="btn btn-open" href="${d.url}" target="_blank" rel="noopener">Ouvrir l'outil ↗</a>
+        <button class="btn btn-check" type="button" data-n="${d.n}">C'est fait ✓</button>
+      </div>
+    </div>`;
+  if (d.pioche) activerPioche(el);
+  el.querySelector('.btn-check').addEventListener('click', () => basculer(d.n, el));
+  return el;
+}
+
+function basculer(n, el){
+  const btn = el.querySelector('.btn-check');
+  if (etat.has(n)) { etat.delete(n); el.classList.remove('done'); btn.textContent = "C'est fait ✓"; }
+  else            { etat.add(n);    el.classList.add('done');    btn.textContent = 'Fait !'; }
+  majScore();
+}
+
+function majScore(){
+  const t = etat.size;
+  document.querySelectorAll('#dots .dot').forEach((d,i) => d.classList.toggle('on', i < t));
+  document.getElementById('live').innerHTML = t + ' <span>défi' + (t>1?'s':'') + ' sur 6</span>';
+  document.getElementById('p1').classList.toggle('reached', t >= 1);
+  document.getElementById('p3').classList.toggle('reached', t >= 3);
+  document.getElementById('p6').classList.toggle('reached', t >= 6);
+  if (t === 6) document.getElementById('final').classList.add('show');
+}
+
+const gE = document.getElementById('grid-explorer'), gF = document.getElementById('grid-former');
+DEFIS.forEach(d => (d.groupe === 'explorer' ? gE : gF).appendChild(creerTuile(d)));
+document.getElementById('dots').innerHTML = '<span class="dot"></span>'.repeat(6);
+majScore();
+
+document.getElementById('reset').addEventListener('click', () => location.reload());
+document.getElementById('close-final').addEventListener('click', () =>
+  document.getElementById('final').classList.remove('show'));
+
+document.getElementById('hasard').addEventListener('click', () => {
+  const libres = DEFIS.filter(d => !etat.has(d.n));
+  if (!libres.length) return;
+  const d = libres[Math.floor(Math.random() * libres.length)];
+  const el = document.getElementById('defi-' + d.n);
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('final').classList.remove('show');
+});
+</script>
+</body>
+</html>
